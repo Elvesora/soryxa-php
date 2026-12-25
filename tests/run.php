@@ -97,4 +97,12 @@ $headers = $headersMethod->invoke($client, "HTTP/1.1 200 OK\r\nX-Soryxa-Reason-C
 assertSameValue('CLASSIFICATION_VALID', $headers['X-Soryxa-Reason-Code'], 'response header parser should keep reason code');
 assertSameValue('srx_test', $headers['X-Soryxa-Correlation-Id'], 'response header parser should keep correlation id');
 
+$withoutUsage = $body;
+unset($withoutUsage['usage']);
+$unknown = ValidationResult::fromResponse($withoutUsage, []);
+assertSameValue(null, $unknown->usage->remaining, 'unknown balance should not report zero');
+assertSameValue(null, $unknown->usage->limit, 'missing limit should be null');
+assertSameValue(null, $unknown->usage->usagePercent(), 'missing balance should have no percentage');
+assertSameValue(1.0, $result->usage->usagePercent(), 'legacy usage should still work');
+
 echo "All PHP SDK contract tests passed." . PHP_EOL;

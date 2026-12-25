@@ -1,6 +1,8 @@
 # Elvesora Soryxa PHP SDK
 
-Pure PHP SDK for the [Soryxa](https://www.elvesora.com/soryxa) email validation API. It has no third-party runtime dependencies and returns the current Soryxa `/api/v1/validate` contract, including policy, rollout, score-adjustment, usage, and response-header metadata.
+**Upgrading to 2.0.0.** The API moved to `https://www.elvesora.com`. Remove any old base URL override. `Usage::$remaining`, `Usage::$limit` and `usagePercent()` are now nullable and stay null, because the API no longer returns balances. Each completed validation costs 1 credit.
+
+Pure PHP SDK for the [Soryxa](https://www.elvesora.com/email-validation-api) email validation API. It has no third-party runtime dependencies and returns the current Soryxa `/api/v1/validate` contract, including policy, rollout, score-adjustment, usage, and response-header metadata.
 
 ## Requirements
 
@@ -41,7 +43,7 @@ if ($result->needsReview()) {
 ```php
 $soryxa = new SoryxaClient(
     token: 'your-api-token',
-    baseUrl: 'https://soryxa.elvesora.com',
+    baseUrl: 'https://www.elvesora.com',
     timeout: 30,
     retries: 0,
     retryDelay: 100,
@@ -51,8 +53,8 @@ $soryxa = new SoryxaClient(
 
 | Parameter | Default | Description |
 |---|---|---|
-| `token` | required | Bearer token from your Soryxa dashboard |
-| `baseUrl` | `https://soryxa.elvesora.com` | API base URL |
+| `token` | required | Validation key from [API keys](https://www.elvesora.com/account/api-keys) |
+| `baseUrl` | `https://www.elvesora.com` | API base URL |
 | `timeout` | `30` | Request timeout in seconds |
 | `retries` | `0` | Number of retries on 5xx errors |
 | `retryDelay` | `100` | Delay between retries in milliseconds |
@@ -185,7 +187,7 @@ $result->warningChecks();
 
 ## Usage Tracking
 
-Every successful API response includes current usage:
+The API no longer returns balances, so these values are null. Read the shared balance in your Elvesora account.
 
 ```php
 $result->usage->remaining;
@@ -240,13 +242,13 @@ try {
 } catch (AuthenticationException $e) {
     // 401: invalid, expired, or missing token.
 } catch (SubscriptionException $e) {
-    // 402: no active subscription.
+    // 402: inactive subscription and not enough credits.
 } catch (InsufficientScopeException $e) {
     // 403: token lacks required scope.
 } catch (ValidationException $e) {
     // 422: invalid input.
 } catch (UsageLimitException $e) {
-    // 429: usage limit exceeded.
+    // 429: not enough credits, or too many requests.
 } catch (ServerException $e) {
     // 5xx: server-side error.
 } catch (ConnectionException $e) {

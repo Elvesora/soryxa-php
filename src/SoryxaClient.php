@@ -17,7 +17,7 @@ class SoryxaClient {
 
     public function __construct(
         string $token,
-        string $baseUrl = 'https://soryxa.elvesora.com',
+        string $baseUrl = 'https://www.elvesora.com',
         int $timeout = 30,
         int $retries = 0,
         int $retryDelay = 100,
@@ -123,7 +123,7 @@ class SoryxaClient {
             $statusCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $headerSize = (int) curl_getinfo($ch, CURLINFO_HEADER_SIZE);
 
-            curl_close($ch);
+            unset($ch);
 
             if ($errno) {
                 throw ConnectionException::fromCurlError($errno, $error);
